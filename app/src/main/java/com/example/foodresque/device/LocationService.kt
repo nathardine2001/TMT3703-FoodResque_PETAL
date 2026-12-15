@@ -14,9 +14,10 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -65,6 +66,11 @@ class LocationService(private val context: Context) {
                 manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
     }
 
+    /**
+     * Gets the current location. Tries a fresh GPS fix first, then falls back
+     * to the last known location. Returns null if no location is available.
+     * Throws SecurityException if permission has not been granted.
+     */
     suspend fun getCurrentLocation(): DropOffLocation? {
         if (!hasLocationPermission()) {
             throw SecurityException("Location permission not granted")
@@ -79,9 +85,10 @@ class LocationService(private val context: Context) {
      * Converts coordinates into a readable address. Needs internet;
      * returns null when offline or when no address is found.
      */
-    suspend fun getAddress(latitude: Double, longitude: Double): String? =
-        withContext(Dispatchers.IO) {
-            if (!Geocoder.isPresent()) return@withContext null
+    suspend fun getAddress(latitude: Double, longitude: Double): String? {
+        if (!Geocoder.isPresent()) return null
+        // Run the lookup separately so a slow/hanging Geocoder can be abandoned
+        val lookup = CoroutineScope(Dispatchers.IO).async {
             try {
                 @Suppress("DEPRECATION")
                 Geocoder(context, Locale.getDefault())
@@ -92,6 +99,8 @@ class LocationService(private val context: Context) {
                 null
             }
         }
+        return withTimeoutOrNull(ADDRESS_TIMEOUT_MS) { lookup.await() }
+    }
 
     /**
      * Opens the drop-off point in a map app (e.g. Google Maps).
@@ -135,6 +144,7 @@ class LocationService(private val context: Context) {
 
     companion object {
         private const val FRESH_LOCATION_TIMEOUT_MS = 15_000L
+        private const val ADDRESS_TIMEOUT_MS = 8_000L
 
         val LOCATION_PERMISSIONS = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
