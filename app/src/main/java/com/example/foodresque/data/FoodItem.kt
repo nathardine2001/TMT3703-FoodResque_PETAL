@@ -22,5 +22,9 @@ data class FoodItem(
 
     val latitude: Double? = null,
 
-    val longitude: Double? = null
+    val longitude: Double? = null,
+
+    val imagePath: String? = null,
+
+    val dropOffAddress: String? = null
 )
