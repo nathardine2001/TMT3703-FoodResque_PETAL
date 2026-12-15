@@ -8,6 +8,10 @@
 
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature
+        android:name="android.hardware.location.gps"
+        android:required="false" />
+
 
     <application
         android:allowBackup="true"
@@ -16,6 +20,18 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+        <activity
+            android:name=".FoodInventoryActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".RecordFoodActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".LocationPickerActivity"
+            android:exported="false" />
 
         <activity
             android:name="com.example.foodresque.MainActivity"
