@@ -1,6 +1,10 @@
+
 package com.example.foodresque
 
+
+import android.content.Intent
 import android.os.Bundle
+import com.example.foodresque.FoodInventoryActivity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -27,8 +32,18 @@ import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val reminderPreferences = getSharedPreferences(
+            "expiry_reminder_settings",
+            MODE_PRIVATE
+        )
+
+        if (reminderPreferences.getBoolean("reminders_enabled", true)) {
+            ExpirationScheduler.schedule(applicationContext)
+        }
 
         setContent {
             MaterialTheme {
@@ -37,18 +52,35 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     MainDashboardScreen(
-                        onNavigateToRecord = {}
+                        onNavigateToRecord = {
+                            startActivity(
+                                Intent(this, RecordFoodActivity::class.java)
+                            )
+                        },
+                        onNavigateToInventory = {
+                            startActivity(
+                                Intent(this, FoodInventoryActivity::class.java)
+                            )
+                        },
+                        onNavigateToReminderSettings = {
+                            startActivity(
+                                Intent(this, SettingsReminderActivity::class.java)
+                            )
+                        }
                     )
                 }
             }
         }
     }
+
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainDashboardScreen(
-    onNavigateToRecord: () -> Unit
+    onNavigateToRecord: () -> Unit,
+    onNavigateToInventory: () -> Unit,
+    onNavigateToReminderSettings: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -89,9 +121,7 @@ fun MainDashboardScreen(
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    Spacer(
-                        modifier = Modifier.height(8.dp)
-                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
                         text = "Monitor active inventory, prevent food spoilage, and reduce waste.",
@@ -99,6 +129,62 @@ fun MainDashboardScreen(
                     )
                 }
             }
+
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Food Inventory",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "View and manage your stored food items."
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Button(
+                        onClick = onNavigateToInventory,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("View Food Inventory")
+                    }
+                }
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = "Expiry Reminder Settings",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Manage notifications for food items nearing their expiry dates."
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Button(
+                        onClick = onNavigateToReminderSettings,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Manage Reminders")
+                    }
+                }
+            }
         }
     }
 }
+

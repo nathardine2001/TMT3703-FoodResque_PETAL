@@ -20,6 +20,10 @@ interface FoodDao {
     @Query("SELECT * FROM food_items ORDER BY id DESC")
     fun getAllFoodItems(): Flow<List<FoodItem>>
 
+    // Get all food items once (for background expiry checking)
+    @Query("SELECT * FROM food_items")
+    suspend fun getAllFoodItemsOnce(): List<FoodItem>
+
     // Update food information
     @Update
     suspend fun updateFood(foodItem: FoodItem)

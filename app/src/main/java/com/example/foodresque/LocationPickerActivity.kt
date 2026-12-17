@@ -66,24 +66,6 @@ data class LocationPickerResult(
     val location: DropOffLocation?
 )
 
-/**
- * LocationPickerActivity (Distinct activity - Device and Network Integrator)
- *
- * Core journey step 5 (Donation Tagging): the user toggles "Donate" and
- * captures the current GPS coordinates as the drop-off point.
- *
- * This screen does NOT write to the database. It returns a
- * LocationPickerResult, and the caller saves it through FoodItemRepository.
- * This keeps the data layer owned by the repository/DAO.
- *
- * Usage from another Compose screen:
- *   val picker = rememberLauncherForActivityResult(LocationPickerActivity.Contract()) { result ->
- *       if (result != null) {
- *           // save result.isDonated and result.location via the repository
- *       }
- *   }
- *   picker.launch(LocationPickerInput(foodName = item.name, isDonated = item.isDonated))
- */
 class LocationPickerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

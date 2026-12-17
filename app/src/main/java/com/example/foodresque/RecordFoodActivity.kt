@@ -35,9 +35,11 @@ import com.example.foodresque.data.AppDatabase
 import com.example.foodresque.data.FoodItem
 import kotlinx.coroutines.launch
 import android.util.Log
+import androidx.compose.ui.draw.clipToBounds
 import com.example.foodresque.device.CameraHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.draw.clipToBounds
 
 class RecordFoodActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -252,12 +254,15 @@ fun RecordFoodScreen(onHomeClick: () -> Unit) {
                 AndroidView(
                     factory = { viewContext ->
                         PreviewView(viewContext).apply {
+                            implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                            scaleType= PreviewView.ScaleType.FILL_CENTER
                             controller = cameraController
                         }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(220.dp)
+                        .clipToBounds()
                 )
 
                 Button(
